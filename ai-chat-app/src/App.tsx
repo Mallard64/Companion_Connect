@@ -51,7 +51,7 @@ const App: React.FC = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Auto-sync hook - completely disable during logout
-  const { syncNow } = useAutoSync(isLoggingOut ? null : (user?.id || null));
+  const { syncNow } = useAutoSync(isLoggingOut ? null : user?.id || null);
 
   useEffect(() => {
     let mounted = true;
@@ -59,14 +59,17 @@ const App: React.FC = () => {
     const initAuth = async () => {
       try {
         // Get initial session
-        const { data: { session }, error } = await supabase.auth.getSession();
+        const {
+          data: { session },
+          error,
+        } = await supabase.auth.getSession();
         if (error) throw error;
-        
+
         if (mounted) {
           setUser(session?.user ?? null);
         }
       } catch (error) {
-        console.error('Auth init error:', error);
+        console.error("Auth init error:", error);
         // Continue anyway - don't block the app
       }
     };
@@ -75,22 +78,24 @@ const App: React.FC = () => {
     initAuth();
 
     // Listen for auth state changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (mounted && !isLoggingOut) {
         setUser(session?.user ?? null);
 
         // Auto-sync on login
-        if (event === 'SIGNED_IN' && session?.user) {
-          console.log('User signed in, loading data from Supabase...');
+        if (event === "SIGNED_IN" && session?.user) {
+          console.log("User signed in, loading data from Supabase...");
           try {
             await SyncService.loadFromSupabase(session.user.id);
           } catch (error) {
-            console.warn('Failed to load data from Supabase:', error);
+            console.warn("Failed to load data from Supabase:", error);
             // Continue with login even if sync fails
           }
         }
       } else if (isLoggingOut) {
-        console.log('Ignoring auth event during logout:', event);
+        console.log("Ignoring auth event during logout:", event);
       }
     });
 
@@ -121,13 +126,13 @@ const App: React.FC = () => {
 
       if (error) {
         setLoginError("Invalid login credentials.");
-        console.error('Login error:', error);
+        console.error("Login error:", error);
       } else if (data.user) {
         setLoginUsername("");
         setLoginPassword("");
       }
     } catch (error) {
-      console.error('Login error:', error);
+      console.error("Login error:", error);
       setLoginError("Connection error. Please try again.");
     }
 
@@ -149,7 +154,9 @@ const App: React.FC = () => {
     setLoading(true);
     const email = formatEmail(loginUsername);
     // Extract username from email if loginUsername contains @
-    const displayUsername = loginUsername.includes("@") ? loginUsername.split("@")[0] : loginUsername;
+    const displayUsername = loginUsername.includes("@")
+      ? loginUsername.split("@")[0]
+      : loginUsername;
 
     try {
       const { data, error } = await supabase.auth.signUp({
@@ -166,17 +173,17 @@ const App: React.FC = () => {
         }
       } else if (data.user) {
         // Insert into profiles table
-        await supabase
-          .from('profiles')
-          .insert({ 
-            id: data.user.id, 
-            username: displayUsername,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString()
-          });
+        await supabase.from("profiles").insert({
+          id: data.user.id,
+          username: displayUsername,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        });
 
         if (!data.session) {
-          setLoginError("Registration successful! Please check your email to confirm your account, then try logging in.");
+          setLoginError(
+            "Registration successful! Please check your email to confirm your account, then try logging in.",
+          );
           setRegisterMode(false);
         } else {
           setLoginUsername("");
@@ -184,7 +191,7 @@ const App: React.FC = () => {
         }
       }
     } catch (error) {
-      console.error('Registration error:', error);
+      console.error("Registration error:", error);
       setLoginError("An error occurred during registration.");
     }
 
@@ -201,48 +208,65 @@ const App: React.FC = () => {
   if (!user) {
     return (
       <IonApp>
-        <IonContent fullscreen className="ion-padding" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <IonContent
+          fullscreen
+          className="ion-padding"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
           <IonCard style={{ width: "100%", maxWidth: 400 }}>
             <IonCardContent>
               <h2>{registerMode ? "Create Account" : "Login"}</h2>
               <IonItem>
                 <IonLabel position="stacked">Username</IonLabel>
-                <IonInput 
-                  value={loginUsername} 
-                  onIonInput={e => setLoginUsername(e.detail.value!)}
+                <IonInput
+                  value={loginUsername}
+                  onIonInput={(e) => setLoginUsername(e.detail.value!)}
                   disabled={loading}
                 />
               </IonItem>
               <IonItem>
                 <IonLabel position="stacked">Password</IonLabel>
-                <IonInput 
-                  type="password" 
-                  value={loginPassword} 
-                  onIonInput={e => setLoginPassword(e.detail.value!)}
+                <IonInput
+                  type="password"
+                  value={loginPassword}
+                  onIonInput={(e) => setLoginPassword(e.detail.value!)}
                   disabled={loading}
                 />
               </IonItem>
               {loginError && (
-                <IonText color="danger" style={{ display: 'block', marginTop: 8 }}>
+                <IonText
+                  color="danger"
+                  style={{ display: "block", marginTop: 8 }}
+                >
                   {loginError}
                 </IonText>
               )}
-              <IonButton 
-                expand="block" 
-                style={{ marginTop: 16 }} 
+              <IonButton
+                expand="block"
+                style={{ marginTop: 16 }}
                 onClick={registerMode ? handleRegister : handleLogin}
                 disabled={loading}
               >
-                {loading ? "Please wait..." : registerMode ? "Register" : "Login"}
+                {loading
+                  ? "Please wait..."
+                  : registerMode
+                    ? "Register"
+                    : "Login"}
               </IonButton>
-              <IonButton 
-                fill="clear" 
-                expand="block" 
-                style={{ marginTop: 8 }} 
+              <IonButton
+                fill="clear"
+                expand="block"
+                style={{ marginTop: 8 }}
                 onClick={() => setRegisterMode(!registerMode)}
                 disabled={loading}
               >
-                {registerMode ? "Already have an account? Login" : "No account? Register"}
+                {registerMode
+                  ? "Already have an account? Login"
+                  : "No account? Register"}
               </IonButton>
             </IonCardContent>
           </IonCard>

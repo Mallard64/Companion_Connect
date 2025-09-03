@@ -21,6 +21,7 @@ import {
 
 import { logToServer } from "./logtoServer";
 import { EmojiPicker } from "./EmojiPicker";
+import { supabase } from "../lib/supabase.ts";
 
 import * as colors from "./colors";
 
@@ -283,15 +284,60 @@ export const AIChatManager: React.FC = () => {
     }
   };
 
+  // const loadUserProfile = async () => {
+  //   try {
+  //     const { value } = await Preferences.get({ key: "user_profile" });
+  //     if (value) {
+  //       const profile = JSON.parse(value);
+  //       setUserProfile({ ...defaultUserProfile, ...profile });
+  //     }
+  //   } catch (error) {
+  //     console.error("Error loading user profile:", error);
+  //   }
+  // };
+
+  const getUserProfile = async () => {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select()
+      .eq("id", (await supabase.auth.getUser()).data.user!.id);
+
+    if (error) {
+      console.error("Error fetching user profile:", error);
+      return null;
+    }
+
+    const profile = Array.isArray(data) && data.length > 0 ? data[0] : null;
+    console.log(profile);
+    return profile;
+  };
+
   const loadUserProfile = async () => {
     try {
-      const { value } = await Preferences.get({ key: "user_profile" });
-      if (value) {
-        const profile = JSON.parse(value);
-        setUserProfile({ ...defaultUserProfile, ...profile });
+      const profile = await getUserProfile();
+      if (profile) {
+        setUserProfile({
+          userName: profile.username || "",
+          userAge: profile.user_age || 0,
+          userPronouns: profile.user_pronouns || "",
+          userPrefTime: profile.pref_time || "",
+          interests: Array.isArray(profile.interests) ? profile.interests : [],
+          goals: Array.isArray(profile.goals) ? profile.goals : [],
+          challenges: Array.isArray(profile.challenges)
+            ? profile.challenges
+            : [],
+          currentMood: profile.current_mood || "",
+          communicationStyle: profile.communication_style || "",
+          motivationalStyle: profile.motivational_style || "",
+          conversationCount: profile.conversation_count || 0,
+          lastChatDate: profile.last_chat_date
+            ? new Date(profile.last_chat_date).toISOString()
+            : "",
+          relationshipLevel: profile.relationship_level || "new",
+        });
       }
-    } catch (error) {
-      console.error("Error loading user profile:", error);
+    } catch (e) {
+      console.error(e);
     }
   };
 
@@ -311,20 +357,19 @@ export const AIChatManager: React.FC = () => {
             element.el.clientHeight;
           }
         } catch (error) {
-          console.warn('Content initialization warning:', error);
+          console.warn("Content initialization warning:", error);
         }
       }
     }, 100);
-    
+
     return () => clearTimeout(timer);
   }, []);
 
   // Message handling
-  const addMessage = (
+  const addMessage = async (
     content: string,
     isFromUser: boolean,
     messageType: string = "text"
-    
   ) => {
     const newMessage: ChatMessage = {
       id: Date.now().toString(),
@@ -333,6 +378,15 @@ export const AIChatManager: React.FC = () => {
       timestamp: new Date(),
       messageType,
     };
+
+    await supabase
+      .from("conversations")
+      .upsert({
+        user_id: (await supabase.auth.getUser()).data.user!.id,
+        last_updated: new Date().toISOString(),
+        conversation: newMessage,
+      })
+      .eq("id", (await supabase.auth.getUser()).data.user!.id);
 
     setMessages((prev) => {
       const updated = [...prev, newMessage];
@@ -343,9 +397,7 @@ export const AIChatManager: React.FC = () => {
     });
 
     // send to Winston
-  // after you setMessages(...)
-    
-
+    // after you setMessages(...)
 
     // Send notification for AI responses if app is not visible
     if (!isFromUser && document.hidden) {
@@ -358,7 +410,7 @@ export const AIChatManager: React.FC = () => {
         try {
           contentRef.current.scrollToBottom(300);
         } catch (error) {
-          console.warn('Scroll error:', error);
+          console.warn("Scroll error:", error);
         }
       }
     }, 500);
@@ -464,7 +516,7 @@ export const AIChatManager: React.FC = () => {
         try {
           contentRef.current.scrollToBottom(300);
         } catch (error) {
-          console.warn('Scroll error:', error);
+          console.warn("Scroll error:", error);
         }
       }
     }, 500);
@@ -493,8 +545,6 @@ export const AIChatManager: React.FC = () => {
 
     return response;
   };
-
-  
 
   const analyzeInputContext = (input: string): string => {
     if (
@@ -557,15 +607,15 @@ export const AIChatManager: React.FC = () => {
   // OpenAI Integration with personality applied
   const callOpenAI = async (userMessage: string): Promise<string> => {
     //AI key should be set in environment variables or secure storage
-    const OPENAI_API_KEY = atob("c2stcHJvai1kZ1gyN0thZHp0RnlGN3VFemc4SFZuYjVYejJtd01hU1JUQ3c4bmp2cmNFR1hhSG5iaGJ6Z0tHaXRBR2ZSZTZ6M0hYNmlRSEN5blQzQmxia0ZKczRVMHNTc19fMG81RDJmQjZoVUZERktPUU5WRlVkcUpZak5kcGJveFJzd3VsUWxpQlE2VVo5N0NPNWNpa1NBem11dVdMUkJxa0E=");
+    const OPENAI_API_KEY = atob(
+      "c2stcHJvai1kZ1gyN0thZHp0RnlGN3VFemc4SFZuYjVYejJtd01hU1JUQ3c4bmp2cmNFR1hhSG5iaGJ6Z0tHaXRBR2ZSZTZ6M0hYNmlRSEN5blQzQmxia0ZKczRVMHNTc19fMG81RDJmQjZoVUZERktPUU5WRlVkcUpZak5kcGJveFJzd3VsUWxpQlE2VVo5N0NPNWNpa1NBem11dVdMUkJxa0E="
+    );
 
     console.log("Calling OpenAI API...");
 
     try {
       const systemPrompt = generateSystemPrompt();
       const conversationHistory = buildConversationHistory();
-
-      
 
       const response = await fetch(
         "https://api.openai.com/v1/chat/completions",
@@ -660,7 +710,9 @@ export const AIChatManager: React.FC = () => {
     // This code will NOT work as-is because generateSystemPrompt is not async.
     // You must load MBTI into userProfile or appSettings in advance, then use it here synchronously.
     if ((userProfile as any).MBTI) {
-      prompt += ` The user has an MBTI personality type of ${(userProfile as any).MBTI}.`;
+      prompt += ` The user has an MBTI personality type of ${
+        (userProfile as any).MBTI
+      }.`;
     }
 
     prompt += ` Your relationship level is: ${userProfile.relationshipLevel}.`;
@@ -734,7 +786,7 @@ export const AIChatManager: React.FC = () => {
     }
     updates.currentMood = detectedMood;
     // Notify other components of mood change
-    window.dispatchEvent(new Event('mood-updated'));
+    window.dispatchEvent(new Event("mood-updated"));
 
     // Update relationship level
     if (userProfile.conversationCount >= 20) {
@@ -781,30 +833,44 @@ export const AIChatManager: React.FC = () => {
     return interestKeywords.filter((keyword) => input.includes(keyword));
   };
 
-
   // List of insightful/positive quotes
   const welcomeQuotes = [
-    { quote: "Every day is a new beginning. Take a deep breath, smile, and start again.", person: "Unknown" },
+    {
+      quote:
+        "Every day is a new beginning. Take a deep breath, smile, and start again.",
+      person: "Unknown",
+    },
     { quote: "You are capable of amazing things.", person: "Unknown" },
-    { quote: "Believe in yourself and all that you are.", person: "Christian D. Larson" },
-    { quote: "Difficult roads often lead to beautiful destinations.", person: "Zig Ziglar" },
+    {
+      quote: "Believe in yourself and all that you are.",
+      person: "Christian D. Larson",
+    },
+    {
+      quote: "Difficult roads often lead to beautiful destinations.",
+      person: "Zig Ziglar",
+    },
     { quote: "Your potential is endless.", person: "Unknown" },
     { quote: "Small steps every day lead to big changes.", person: "Unknown" },
     { quote: "You are stronger than you think.", person: "Unknown" },
     { quote: "The best time for new beginnings is now.", person: "Unknown" },
-    { quote: "Be proud of how far you've come, and have faith in how far you can go.", person: "Unknown" },
-    { quote: "Happiness is not by chance, but by choice.", person: "Jim Rohn" }
+    {
+      quote:
+        "Be proud of how far you've come, and have faith in how far you can go.",
+      person: "Unknown",
+    },
+    { quote: "Happiness is not by chance, but by choice.", person: "Jim Rohn" },
   ];
 
   // Welcome message - only send once
   const sendWelcomeMessage = () => {
-    logToServer(
-      "info",
-      `${"AI"} message`,
-      {message: "Welcome!",content: "text", timestamp: Date.now() }
-    );
+    logToServer("info", `${"AI"} message`, {
+      message: "Welcome!",
+      content: "text",
+      timestamp: Date.now(),
+    });
     // Pick a random quote for the welcome message
-    const selected = welcomeQuotes[Math.floor(Math.random() * welcomeQuotes.length)];
+    const selected =
+      welcomeQuotes[Math.floor(Math.random() * welcomeQuotes.length)];
     const formatted = `"${selected.quote}" - ${selected.person}. How can I help you today?`;
     addMessage(formatted, false);
   };
@@ -910,10 +976,12 @@ export const AIChatManager: React.FC = () => {
     setEmojiPickerOpen(null);
     setEmojiSearch("");
     // Find the message being reacted to
-    const msg = messages.find(m => m.id === messageId);
+    const msg = messages.find((m) => m.id === messageId);
     if (msg && appSettings.enableEmojis) {
       // AI replies to the reaction
-      await processUserMessage(`(User reacted to: "${msg.content}" with ${emoji})`);
+      await processUserMessage(
+        `(User reacted to: "${msg.content}" with ${emoji})`
+      );
     }
   };
 
@@ -937,7 +1005,9 @@ export const AIChatManager: React.FC = () => {
           {reactions[message.id] && reactions[message.id].length > 0 && (
             <div style={{ marginTop: 8, display: "flex", gap: 4 }}>
               {reactions[message.id].map((emoji, i) => (
-                <span key={i} style={{ fontSize: 22 }}>{emoji}</span>
+                <span key={i} style={{ fontSize: 22 }}>
+                  {emoji}
+                </span>
               ))}
             </div>
           )}
@@ -1093,8 +1163,7 @@ export const AIChatManager: React.FC = () => {
               </IonTitle>
               <div
                 style={{ fontSize: "12px", color: "#64748b", marginTop: "2px" }}
-              >
-              </div>
+              ></div>
             </div>
           </div>
         </IonToolbar>
@@ -1375,9 +1444,7 @@ export const AIChatManager: React.FC = () => {
         }}
       />
     </IonPage>
-    
   );
 };
 
 // src/logToServer.ts
-
