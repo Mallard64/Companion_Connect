@@ -29,3 +29,8 @@ yarn-error.log*
 
 # Optional eslint cache
 .eslintcache
+
+# Local env files (never commit real keys)
+.env
+.env.production
+.env.*.local

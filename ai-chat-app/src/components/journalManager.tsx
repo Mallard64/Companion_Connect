@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { chatCompletion } from "../lib/aiProxy";
 import '../styles/JournalManager.css';
 import {
   IonPage,
@@ -72,26 +73,18 @@ const JournalManager: React.FC = () => {
   const [reactions, setReactions] = useState<{ [id: string]: string[] }>({});
 
   const generateStarterPrompt = async (): Promise<string> => {
-    const OPENAI_API_KEY = atob("c2stcHJvai1kZ1gyN0thZHp0RnlGN3VFemc4SFZuYjVYejJtd01hU1JUQ3c4bmp2cmNFR1hhSG5iaGJ6Z0tHaXRBR2ZSZTZ6M0hYNmlRSEN5blQzQmxia0ZKczRVMHNTc19fMG81RDJmQjZoVUZERktPUU5WRlVkcUpZak5kcGJveFJzd3VsUWxpQlE2VVo5N0NPNWNpa1NBem11dVdMUkJxa0E=");
     try {
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${OPENAI_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: "gpt-3.5-turbo",
-          messages: [
-            {
-              role: "system",
-              content:
-                "You are a journaling companion. Start a new journaling conversation with a thoughtful, open-ended question that encourages self-reflection. Do not repeat previous questions.",
-            },
-          ],
-          max_tokens: 60,
-          temperature: 0.9,
-        }),
+      const res = await chatCompletion({
+        model: "gpt-3.5-turbo",
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are a journaling companion. Start a new journaling conversation with a thoughtful, open-ended question that encourages self-reflection. Do not repeat previous questions.",
+          },
+        ],
+        max_tokens: 60,
+        temperature: 0.9,
       });
       const data = await res.json();
       return data.choices?.[0]?.message?.content?.trim() || "How are you feeling today?";
@@ -249,8 +242,6 @@ const JournalManager: React.FC = () => {
   };
 
   const callOpenAI = async (userMessage: string): Promise<string> => {
-    const OPENAI_API_KEY = atob("c2stcHJvai1kZ1gyN0thZHp0RnlGN3VFemc4SFZuYjVYejJtd01hU1JUQ3c4bmp2cmNFR1hhSG5iaGJ6Z0tHaXRBR2ZSZTZ6M0hYNmlRSEN5blQzQmxia0ZKczRVMHNTc19fMG81RDJmQjZoVUZERktPUU5WRlVkcUpZak5kcGJveFJzd3VsUWxpQlE2VVo5N0NPNWNpa1NBem11dVdMUkJxa0E=");
-
     const systemPrompt =
       "You are Companion, a reflective journaling AI. Help the user unpack their thoughts, explore emotions, and reflect deeply. Be supportive and inquisitive.";
     const history = messages.map((m) => ({
@@ -262,22 +253,15 @@ const JournalManager: React.FC = () => {
     const followUp = followUpObj.fn(userMessage);
 
     try {
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${OPENAI_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: "gpt-3.5-turbo",
-          messages: [
-            { role: "system", content: systemPrompt },
-            ...history,
-            { role: "user", content: userMessage },
-          ],
-          max_tokens: 200,
-          temperature: 0.7,
-        }),
+      const res = await chatCompletion({
+        model: "gpt-3.5-turbo",
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...history,
+          { role: "user", content: userMessage },
+        ],
+        max_tokens: 200,
+        temperature: 0.7,
       });
 
       const data = await res.json();
@@ -308,30 +292,22 @@ const JournalManager: React.FC = () => {
 
   const summarizeSession = async () => {
     setIsTyping(true);
-    const OPENAI_API_KEY = atob("c2stcHJvai1kZ1gyN0thZHp0RnlGN3VFemc4SFZuYjVYejJtd01hU1JUQ3c4bmp2cmNFR1hhSG5iaGJ6Z0tHaXRBR2ZSZTZ6M0hYNmlRSEN5blQzQmxia0ZKczRVMHNTc19fMG81RDJmQjZoVUZERktPUU5WRlVkcUpZak5kcGJveFJzd3VsUWxpQlE2VVo5N0NPNWNpa1NBem11dVdMUkJxa0E=");
     try {
       const conversation = messages
         .map((m) => `${m.isFromUser ? "User" : "Companion"}: ${m.content}`)
         .join("\n");
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${OPENAI_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: "gpt-3.5-turbo",
-          messages: [
-            {
-              role: "system",
-              content:
-                "You are a journaling companion. Summarize the following journaling session in a supportive, concise way, highlighting key themes and insights.",
-            },
-            { role: "user", content: conversation },
-          ],
-          max_tokens: 120,
-          temperature: 0.7,
-        }),
+      const res = await chatCompletion({
+        model: "gpt-3.5-turbo",
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are a journaling companion. Summarize the following journaling session in a supportive, concise way, highlighting key themes and insights.",
+          },
+          { role: "user", content: conversation },
+        ],
+        max_tokens: 120,
+        temperature: 0.7,
       });
       const data = await res.json();
       const summary = data.choices?.[0]?.message?.content?.trim() || "Session summary unavailable.";

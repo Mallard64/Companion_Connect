@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { chatCompletion } from "../lib/aiProxy";
 import {
   IonContent,
   IonHeader,
@@ -23,6 +24,7 @@ import { logToServer } from "./logtoServer";
 import { EmojiPicker } from "./EmojiPicker";
 
 import * as colors from "./colors";
+
 
 import {
   send,
@@ -568,37 +570,22 @@ export const AIChatManager: React.FC = () => {
 
   // OpenAI Integration with personality applied
   const callOpenAI = async (userMessage: string): Promise<string> => {
-    //AI key should be set in environment variables or secure storage
-    const OPENAI_API_KEY;
-
     console.log("Calling OpenAI API...");
 
     try {
       const systemPrompt = generateSystemPrompt();
       const conversationHistory = buildConversationHistory();
 
-      
-
-      const response = await fetch(
-        "https://api.openai.com/v1/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${OPENAI_API_KEY}`,
-          },
-          body: JSON.stringify({
-            model: "gpt-3.5-turbo",
-            messages: [
-              { role: "system", content: systemPrompt },
-              ...conversationHistory,
-              { role: "user", content: userMessage },
-            ],
-            max_tokens: 150,
-            temperature: 0.7,
-          }),
-        }
-      );
+      const response = await chatCompletion({
+        model: "gpt-3.5-turbo",
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...conversationHistory,
+          { role: "user", content: userMessage },
+        ],
+        max_tokens: 150,
+        temperature: 0.7,
+      });
 
       console.log("OpenAI Response Status:", response.status);
 
