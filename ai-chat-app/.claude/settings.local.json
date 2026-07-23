@@ -5,7 +5,18 @@
       "Bash(npm install)",
       "Bash(rm:*)",
       "Bash(npm run build:*)",
-      "Bash(npx cap:*)"
+      "Bash(npx cap:*)",
+      "Bash(open \"/Users/bigdum/Companion_Connect/ai-chat-app/ios/App/Companion Connect.xcworkspace\")",
+      "Bash(open \"/Users/bigdum/Companion_Connect/ai-chat-app/ios/App/App.xcworkspace\")",
+      "Bash(mkdir:*)",
+      "Bash(cp:*)",
+      "Bash(sips:*)",
+      "Bash(mv:*)",
+      "Bash(killall:*)",
+      "Bash(pod install:*)",
+      "Bash(ls:*)",
+      "Bash(xcodebuild:*)",
+      "Bash(ionic build)"
     ],
     "deny": []
   }

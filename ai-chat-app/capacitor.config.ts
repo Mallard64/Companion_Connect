@@ -2,10 +2,13 @@ import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.mallard.cc',
-  appName: 'App',
+  appName: 'Companion Connect',
   webDir: 'dist',
   server: {
     androidScheme: 'https'
+  },
+  ios: {
+    scheme: 'Companion Connect'
   }
 };
 

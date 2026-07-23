@@ -1,0 +1,13 @@
+{
+  "name": "ai-chat-app",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react-vite",
+  "proxies": [
+    {
+      "path": "/api",
+      "proxyUrl": "http://localhost:3000/api"
+    }
+  ]
+}
