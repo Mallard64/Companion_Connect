@@ -79,21 +79,6 @@ npx cap sync ios
 npx cap open ios   # opens Xcode
 ```
 
-### Environment variables
-
-Client (`.env`, exposed to the browser — safe, public by design):
-
-| Variable | Purpose |
-|----------|---------|
-| `VITE_SUPABASE_URL` | Your Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | Public anon key (RLS enforces access) |
-
-Server-side secret (set via `supabase secrets set`, **never** committed):
-
-| Variable | Purpose |
-|----------|---------|
-| `OPENAI_API_KEY` | OpenAI key, used only inside the edge function |
-
 ---
 
 ## Database
