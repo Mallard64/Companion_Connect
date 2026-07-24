@@ -2,8 +2,6 @@
 
 A mobile-first AI companion and peer-support app that helps people cope with loneliness and social anxiety — 24/7 supportive conversation, guided journaling, and gentle daily challenges, built with privacy in mind.
 
-> Mental Health / Social Impact project — Felix Deng, Redmond High School.
-
 ![screenshot placeholder](docs/screenshot.png)
 <!-- Replace with a real screenshot or demo GIF of the chat + journal screens. -->
 
@@ -149,15 +147,8 @@ Companion_Connect/
 
 ---
 
-## What I learned
-
-- Keeping secrets out of a client bundle: moving the OpenAI key behind a Supabase Edge Function and constraining it (model allow-list, token cap) instead of trusting the client.
-- Supabase Auth + Row-Level Security, and driving profile creation from a database trigger.
-- Wrapping a web app as a native iOS app with Capacitor and its native plugins.
-
 ## Future improvements
 
-- Consolidate to a single deployment target (the repo currently keeps both a Supabase-Edge-Function variant and a Netlify-Function variant).
 - Add rate-limiting / per-user quotas on the edge function.
 - Broaden automated test coverage (unit + e2e scaffolding exists but is thin).
 
@@ -165,4 +156,3 @@ Companion_Connect/
 
 - This is a student competition project, not a production service. The peer-support and some companion features are early-stage.
 - Two app variants (`ai-chat-app/` and `ai-chat-app-netlify/`) exist from experimenting with hosting; `ai-chat-app/` is the primary one.
-- No public demo link yet.
