@@ -4,7 +4,7 @@ A mobile-first AI companion and peer-support app that helps people cope with lon
 
 ## Demo
 
-<video src="https://github.com/Mallard64/Companion_Connect/raw/main/docs/companion-connect-chat.mp4" controls muted width="360"></video>
+<video src="https://github.com/user-attachments/assets/77a8c5c4-4c92-443e-be58-af8eab8d31dc" controls muted width="360"></video>
 
 ▶️ [Watch the demo](docs/companion-connect-chat.mp4) — a short walkthrough of the AI companion chat.
 
