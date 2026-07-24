@@ -2,8 +2,11 @@
 
 A mobile-first AI companion and peer-support app that helps people cope with loneliness and social anxiety — 24/7 supportive conversation, guided journaling, and gentle daily challenges, built with privacy in mind.
 
-![screenshot placeholder](docs/screenshot.png)
-<!-- Replace with a real screenshot or demo GIF of the chat + journal screens. -->
+## Demo
+
+<video src="https://github.com/Mallard64/Companion_Connect/raw/main/docs/companion-connect-chat.mp4" controls muted width="360"></video>
+
+▶️ [Watch the demo](docs/companion-connect-chat.mp4) — a short walkthrough of the AI companion chat.
 
 ---
 
