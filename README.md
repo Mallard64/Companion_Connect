@@ -2,6 +2,8 @@
 
 A mobile-first AI companion and peer-support app that helps people cope with loneliness and social anxiety — 24/7 supportive conversation, guided journaling, and gentle daily challenges, built with privacy in mind.
 
+Built by a student team and shipped to the iOS App Store. Through August 2025 it reached 2,000+ users across 4 countries and peaked at 500+ daily users. See [Honest limits](#honest-limits) for what that does and does not mean about the engineering.
+
 ## Demo
 
 <video src="https://github.com/user-attachments/assets/77a8c5c4-4c92-443e-be58-af8eab8d31dc" controls muted width="360"></video>
@@ -15,8 +17,8 @@ A mobile-first AI companion and peer-support app that helps people cope with lon
 - **AI companion chat** — an always-available companion you can talk to, with a configurable personality.
 - **Guided journaling** — write entries and reflect over time.
 - **Gamified challenges** — small daily prompts and streaks to build healthy habits.
-- **Accounts & profiles** — email auth and per-user profiles backed by Supabase, protected by Row-Level Security.
-- **Native mobile build** — packaged for iOS via Capacitor (speech recognition, haptics, local notifications, status bar).
+- **Accounts & local-first state** — profile, chat history, mood history and challenge progress are written on-device via Capacitor Preferences under per-user keys, then pushed to Supabase Postgres by a debounced background sync behind email auth and Row-Level Security. Note: that auth + sync layer shipped in the App Store build; **`main` is the later security-hardening pass** and currently carries only the on-device half plus the Edge Function proxy. Reconciling the two is outstanding work.
+- **Native mobile build** — packaged for iOS via Capacitor (Preferences storage); speech input uses the browser Web Speech API.
 
 ---
 
@@ -49,7 +51,7 @@ Relevant code:
 | Native | Capacitor (iOS) |
 | Backend | Supabase — Postgres, Auth, Edge Functions (Deno) |
 | AI | OpenAI Chat Completions (proxied) |
-| Testing | Vitest (unit), Cypress (e2e) |
+| Testing | Vitest + Cypress — scaffolding only, see [Honest limits](#honest-limits) |
 
 ---
 
@@ -83,7 +85,11 @@ npx cap open ios   # opens Xcode
 
 ## Database
 
-Supabase Postgres with Row-Level Security. Profiles are created automatically on sign-up via a trigger:
+This schema backs the Supabase-authenticated App Store build. `main` itself does
+not talk to Postgres yet — see the note under *What it does*. Alongside
+`profiles` the sync layer uses `user_settings`, `mood_history`, `user_badges` and
+`challenge_progress`. Supabase Postgres with Row-Level Security; profiles are
+created automatically on sign-up via a trigger:
 
 ```sql
 CREATE TABLE IF NOT EXISTS public.profiles (
@@ -142,5 +148,16 @@ Companion_Connect/
 
 ## Honest limits
 
-- This is a student competition project, not a production service. The peer-support and some companion features are early-stage.
+- **Real app, student-grade engineering.** This is not a demo: it shipped to the
+  App Store and had real users (see the top of this README). What it is *not* is
+  production-grade infrastructure — there is no rate limiting, no monitoring, no
+  CI, and no on-call anyone. Read it as a portfolio and competition codebase,
+  not as a service with production guarantees.
+- **The branches have not been reconciled.** `main` is a security-hardening pass
+  that moved the OpenAI key server-side into the Edge Function; the auth and
+  Postgres sync layer shipped from a separate branch. Merging them — keeping the
+  proxy, adding back auth — is the top outstanding task.
+- **Automated tests are scaffolding, not a suite.** `src/setupTests.ts` plus the
+  starter Cypress spec. No unit or e2e tests have been written yet.
+- The peer-support and some companion features are early-stage.
 - Two app variants (`ai-chat-app/` and `ai-chat-app-netlify/`) exist from experimenting with hosting; `ai-chat-app/` is the primary one.
