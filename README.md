@@ -65,7 +65,7 @@ npm install
 npm run dev        # Vite dev server
 ```
 
-Create `ai-chat-app/.env` (see variables below), then deploy the edge function so chat works:
+Copy `ai-chat-app/.env.example` to `ai-chat-app/.env` and fill it in, then deploy the edge function so chat works:
 
 ```bash
 # from ai-chat-app/
