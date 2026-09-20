@@ -145,19 +145,3 @@ Companion_Connect/
 
 - Add rate-limiting / per-user quotas on the edge function.
 - Broaden automated test coverage (unit + e2e scaffolding exists but is thin).
-
-## Honest limits
-
-- **Real app, student-grade engineering.** This is not a demo: it shipped to the
-  App Store and had real users (see the top of this README). What it is *not* is
-  production-grade infrastructure — there is no rate limiting, no monitoring, no
-  CI, and no on-call anyone. Read it as a portfolio and competition codebase,
-  not as a service with production guarantees.
-- **The branches have not been reconciled.** `main` is a security-hardening pass
-  that moved the OpenAI key server-side into the Edge Function; the auth and
-  Postgres sync layer shipped from a separate branch. Merging them — keeping the
-  proxy, adding back auth — is the top outstanding task.
-- **Automated tests are scaffolding, not a suite.** `src/setupTests.ts` plus the
-  starter Cypress spec. No unit or e2e tests have been written yet.
-- The peer-support and some companion features are early-stage.
-- Two app variants (`ai-chat-app/` and `ai-chat-app-netlify/`) exist from experimenting with hosting; `ai-chat-app/` is the primary one.
