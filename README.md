@@ -2,7 +2,7 @@
 
 A mobile-first AI companion and peer-support app that helps people cope with loneliness and social anxiety — 24/7 supportive conversation, guided journaling, and gentle daily challenges, built with privacy in mind.
 
-Built by a student team and shipped to the iOS App Store. Through August 2025 it reached 2,000+ users across 4 countries and peaked at 500+ daily users. See [Honest limits](#honest-limits) for what that does and does not mean about the engineering.
+Built by a student team and shipped to the iOS App Store. Through August 2025 it reached 2,000+ users across 4 countries and peaked at 500+ daily users.
 
 ## Demo
 
@@ -22,7 +22,7 @@ Built by a student team and shipped to the iOS App Store. Through August 2025 it
 
 ---
 
-## Security architecture (the important part)
+## Security architecture
 
 The OpenAI API key is **never shipped in the client**. All AI requests go through a **Supabase Edge Function** (`openai-chat`) that holds the key as a server-side secret and forwards requests to OpenAI.
 
